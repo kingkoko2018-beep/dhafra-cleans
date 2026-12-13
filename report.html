@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report Waste | DhafraCleans</title>
+  <meta name="description" content="Report litter in Al Dhafra with a photo and GPS pin. Tadweer cleans, you earn points.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="report.html" class="active">Report</a>
+      <a href="rewards.html">Leaderboard</a>
+      <a href="volunteers.html">Volunteers</a>
+      <a href="admin.html">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container" style="max-width:760px">
+      <h1>Report Waste in Al Dhafra</h1>
+      <p class="muted">Snap a photo, pin the location, and Tadweer will take it from there. First approved report earns <b>+15 pts</b>, and <b>+25 pts</b> more when it is cleaned.</p>
+
+      <div class="card" id="signin-banner" style="border-left:5px solid var(--gold);margin-bottom:1rem">
+        <h3>Sign in to submit your report</h3>
+        <p class="muted" style="margin-bottom:.75rem">You can fill in the form now, but you need to be signed in to send it so your points reach the leaderboard.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-login">Sign In</button>
+          <button type="button" class="btn btn-gold btn-sm" data-action="demo-login">Sign In as Demo Citizen</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="report-success" role="status" style="border-left:5px solid var(--green);margin-bottom:1rem">
+        <h3>&#9989; Report received</h3>
+        <p style="margin:0">Thank you for helping protect Al Dhafra! Your report has been received and is now pending Tadweer review. You can earn <b>+5 pts</b> when it is approved (<b>+15 pts</b> for your first one) and <b>+25 pts</b> when it is cleaned.</p>
+      </div>
+
+      <form id="report-form" class="card" autocomplete="off">
+        <p class="muted" style="margin-top:0">Reporting as: <b id="reporter-name">not signed in</b></p>
+
+        <div class="form-group">
+          <label for="photo-input">Photo (recommended)</label>
+          <label class="photo-box" id="photo-box" for="photo-input" style="font-weight:400;margin:0">
+            <span>&#128247; Tap to take or upload a photo<br><small>Compressed automatically (under 120 KB)</small></span>
+          </label>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
+          <div class="hint" id="photo-hint">Tap the preview again to replace the photo.</div>
+        </div>
+
+        <div class="form-group">
+          <label>GPS Location</label>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+            <span class="gps-pill" id="gps-pill">&#128205; Location not set</span>
+            <button type="button" class="btn btn-primary btn-sm" data-action="use-gps">Use My Location</button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="sample-pin">Use Sample Al Dhafra Pin</button>
+          </div>
+          <div class="hint">Demo tip: if browser GPS is blocked, use the sample pin (Madinat Zayed, Liwa, Mirfa, Ruwais).</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category">Waste Category</label>
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option>Plastic</option>
+              <option>Metal</option>
+              <option>Glass</option>
+              <option>Paper</option>
+              <option>General waste</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="weight">Estimated Weight (kg)</label>
+            <input type="number" id="weight" min="0.5" step="0.5" placeholder="e.g. 5" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location-name">Location Name (optional)</label>
+          <input type="text" id="location-name" maxlength="80" placeholder="e.g. Madinat Zayed Desert Trail">
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description (optional)</label>
+          <textarea id="description" maxlength="300" placeholder="What did you find? Any hazards?"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%">Submit Report</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container" style="max-width:760px">
+      <h2>My Recent Reports</h2>
+      <div id="my-reports"><p class="muted">Loading&hellip;</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volunteer Hub | DhafraCleans</title>
+  <meta name="description" content="Organize or join community cleanups in Al Dhafra. Volunteers bag the litter, Tadweer collects it, and everyone earns points.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="rewards.html">Leaderboard</a>
+      <a href="volunteers.html" class="active">Volunteers</a>
+      <a href="admin.html">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:3.5rem">
+    <div class="container">
+      <h1>Community Volunteer Hub</h1>
+      <p>Optional community cleanups for Al Dhafra. Organizations schedule an event, volunteers gather litter into bags, and <b>Tadweer</b> collects the bags. Every joined volunteer earns <b>+50 pts</b> when the cleanup is completed.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#create-card">Organize a Cleanup</a>
+        <a class="btn btn-outline" style="color:#fff" href="#volunteer-events-list">Join a Cleanup</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="align-items:start">
+
+        <div class="card" id="create-card">
+          <h2>Organize a Cleanup</h2>
+          <p class="muted">Quick organization registration and event creator.</p>
+
+          <form id="event-form" autocomplete="off">
+            <div class="form-group">
+              <label for="org-name">Organization Name</label>
+              <input type="text" id="org-name" maxlength="80" placeholder="e.g. Al Dhafra Youth Council" required>
+            </div>
+            <div class="form-group">
+              <label for="event-title">Event Title</label>
+              <input type="text" id="event-title" maxlength="80" placeholder="e.g. Madinat Zayed Weekend Cleanup" required>
+            </div>
+            <div class="form-group">
+              <label for="event-location">Cleanup Site</label>
+              <select id="event-location">
+                <option value="">Select a site</option>
+                <option value="__custom">Custom location&hellip;</option>
+              </select>
+            </div>
+            <div class="form-group hidden" id="custom-loc-group">
+              <label for="custom-location">Custom Location</label>
+              <input type="text" id="custom-location" maxlength="100" placeholder="e.g. Liwa Oasis public picnic area">
+            </div>
+            <div class="form-group">
+              <label for="event-date">Date</label>
+              <input type="date" id="event-date" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="event-submit" style="width:100%">Create Cleanup Event</button>
+          </form>
+
+          <div class="card hidden" id="invite-box" role="status" style="border-left:5px solid var(--green);margin-top:1rem;padding:1rem">
+            <b>&#9989; Event created!</b>
+            <p class="muted" style="margin:.25rem 0 .5rem">Share this invite link with volunteers:</p>
+            <input type="text" id="invite-link" readonly>
+            <p style="margin:.6rem 0 0"><button type="button" class="btn btn-gold btn-sm" data-action="copy-invite">Copy Invite Link</button></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Waste Sites for Optional Cleanup</h2>
+          <p class="muted">Reported locations awaiting cleanup. Pick one to pre-fill the form.</p>
+          <div id="sites-list"><p class="muted">Loading sites&hellip;</p></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>Active &amp; Completed Community Cleanups</h2>
+      <div id="volunteer-events-list"><p class="muted">Loading events&hellip;</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/volunteers.js"></script>
+</body>
+</html>

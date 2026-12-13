@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin &amp; Tadweer Operations | DhafraCleans</title>
+  <meta name="description" content="Tadweer operations dashboard: review reports on the Al Dhafra map, set Red/Yellow zones, and confirm cleanups.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="rewards.html">Leaderboard</a>
+      <a href="volunteers.html">Volunteers</a>
+      <a href="admin.html" class="active">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <h1>Dhafra Cleans Admin Dashboard</h1>
+      <p class="muted">Review citizen reports, assign Red / Yellow priority zones, coordinate Tadweer cleanups and confirm volunteer bag pickups.</p>
+
+      <div class="card hidden" id="admin-gate" style="border-left:5px solid var(--gold);margin-bottom:1rem">
+        <h3>Admin access required for actions</h3>
+        <p class="muted" id="gate-text" style="margin-bottom:.75rem">Sign in with the Admin role to approve, zone, schedule and clean reports. You can still browse the map and queue.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+          <button type="button" class="btn btn-gold btn-sm" data-action="admin-login">Sign In as Dhafra Cleans Admin</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="open-login">Other Account</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-top:0">
+        <div class="stat-card"><div class="stat-num" id="sum-pending">0</div><div class="stat-label">Pending Review</div></div>
+        <div class="stat-card" style="border-bottom-color:var(--red)"><div class="stat-num" id="sum-red">0</div><div class="stat-label">Red Zone Priority</div></div>
+        <div class="stat-card" style="border-bottom-color:var(--amber)"><div class="stat-num" id="sum-clusters">0</div><div class="stat-label">Yellow Cleanup Clusters (5+ pins / 5 km)</div></div>
+        <div class="stat-card" style="border-bottom-color:var(--green)"><div class="stat-num" id="sum-cleaned">0</div><div class="stat-label">Tadweer Cleaned</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>A &mdash; Interactive Al Dhafra Map</h2>
+      <div class="card" id="cluster-banner" style="margin-bottom:1rem"></div>
+
+      <div id="filter-bar" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem">
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--green-d)" data-action="filter" data-filter="all">All Reports <span class="fc"></span></button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--green-d)" data-action="filter" data-filter="pending">Pending <span class="fc"></span></button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--green-d)" data-action="filter" data-filter="red">Red Zone <span class="fc"></span></button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--green-d)" data-action="filter" data-filter="yellow">Yellow Zone <span class="fc"></span></button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--green-d)" data-action="filter" data-filter="cleaned">Cleaned <span class="fc"></span></button>
+      </div>
+
+      <div class="map-legend">
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:.3rem;background:#dc3545;border:2px solid #fff;box-shadow:0 0 0 1px #0003"></i>Red Zone (sensitive habitat)</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:.3rem;background:#f59e0b;border:2px solid #fff;box-shadow:0 0 0 1px #0003"></i>Yellow Zone (public area)</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:.3rem;background:#198754;border:2px solid #fff;box-shadow:0 0 0 1px #0003"></i>Cleaned</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:.3rem;background:#64748b;border:2px solid #fff;box-shadow:0 0 0 1px #0003"></i>Unassigned</span>
+        <span><i style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:.3rem;border:2px dashed #f59e0b;background:rgba(245,158,11,.12)"></i>5 km Yellow cluster (5+ open pins)</span>
+      </div>
+
+      <div id="map" class="map-lg"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>B &mdash; Citizen Reports &amp; Tadweer Cleanup Queue</h2>
+      <p class="muted">Filters above apply to the map and this queue. Approving awards points to the reporter; marking Cleaned awards +25 pts.</p>
+      <div id="admin-reports-list"><p class="muted">Loading reports&hellip;</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>C &mdash; Volunteer Cleanup Bag Pickups</h2>
+      <p class="muted">After volunteers finish a cleanup, Tadweer confirms the bag pickup and every joined volunteer earns +50 pts.</p>
+      <div id="admin-events-list"><p class="muted">Loading events&hellip;</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

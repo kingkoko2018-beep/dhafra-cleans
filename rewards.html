@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard &amp; Rewards | DhafraCleans</title>
+  <meta name="description" content="Public ranking of Al Dhafra Eco-Champions, achievement badges, and proposed sponsor rewards.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="rewards.html" class="active">Leaderboard</a>
+      <a href="volunteers.html">Volunteers</a>
+      <a href="admin.html">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <h1 class="text-center">Al Dhafra Eco-Champions</h1>
+      <p class="muted text-center">Public live ranking of everyone helping keep Al Dhafra clean.</p>
+
+      <div class="podium" id="podium"></div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Rank</th><th>Participant</th><th>Role</th><th>Reports</th><th>Points</th></tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Your Progress</h2>
+      <div class="card" id="my-progress"><p class="muted" style="margin:0">Loading&hellip;</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>Achievement Badges</h2>
+      <div class="badge-grid" id="badge-grid">
+        <div class="badge-card locked" data-badge="first-step">
+          <div class="ico">&#127793;</div><b>First Step</b>
+          <div class="muted">1+ approved report</div>
+          <div class="muted badge-state">Locked</div>
+        </div>
+        <div class="badge-card locked" data-badge="eco-explorer">
+          <div class="ico">&#129517;</div><b>Eco Explorer</b>
+          <div class="muted">5+ approved reports</div>
+          <div class="muted badge-state">Locked</div>
+        </div>
+        <div class="badge-card locked" data-badge="desert-guardian">
+          <div class="ico">&#128170;</div><b>Desert Guardian</b>
+          <div class="muted">20+ approved reports</div>
+          <div class="muted badge-state">Locked</div>
+        </div>
+        <div class="badge-card locked" data-badge="cleanup-champion">
+          <div class="ico">&#129529;</div><b>Cleanup Champion</b>
+          <div class="muted">1+ completed volunteer cleanup</div>
+          <div class="muted badge-state">Locked</div>
+        </div>
+        <div class="badge-card locked" data-badge="dhafra-hero">
+          <div class="ico">&#127942;</div><b>Dhafra Hero</b>
+          <div class="muted">1,000+ points</div>
+          <div class="muted badge-state">Locked</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Sponsor Vouchers</h2>
+      <p class="muted">A preview of how points could be redeemed in the future.</p>
+      <div class="grid grid-3">
+        <div class="card text-center">
+          <div style="font-size:2.2rem">&#127903;&#65039;</div>
+          <h3>AED 100 Eco-Voucher</h3>
+          <div class="stat-num" style="font-size:1.5rem">1,000 pts</div>
+          <p class="muted">Redeemable at partner eco-friendly stores across Abu Dhabi.</p>
+          <span class="zone-pill" style="background:var(--gold);color:var(--green-d);white-space:normal">Proposed Future Sponsor Reward &mdash; Prototype Preview</span>
+          <p style="margin:.75rem 0 0"><button class="btn btn-gold btn-sm" type="button" disabled>Coming soon</button></p>
+        </div>
+        <div class="card text-center">
+          <div style="font-size:2.2rem">&#127964;&#65039;</div>
+          <h3>Al Dhafra Desert Eco-Tour Pass</h3>
+          <div class="stat-num" style="font-size:1.5rem">500 pts</div>
+          <p class="muted">A guided low-impact dune and oasis tour in the Liwa region.</p>
+          <span class="zone-pill" style="background:var(--gold);color:var(--green-d);white-space:normal">Proposed Future Sponsor Reward &mdash; Prototype Preview</span>
+          <p style="margin:.75rem 0 0"><button class="btn btn-gold btn-sm" type="button" disabled>Coming soon</button></p>
+        </div>
+        <div class="card text-center">
+          <div style="font-size:2.2rem">&#9851;&#65039;</div>
+          <h3>Reusable Zero-Waste Kit</h3>
+          <div class="stat-num" style="font-size:1.5rem">250 pts</div>
+          <p class="muted">Reusable bottle, tote bag, and cutlery set for plastic-free outings.</p>
+          <span class="zone-pill" style="background:var(--gold);color:var(--green-d);white-space:normal">Proposed Future Sponsor Reward &mdash; Prototype Preview</span>
+          <p style="margin:.75rem 0 0"><button class="btn btn-gold btn-sm" type="button" disabled>Coming soon</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/rewards.js"></script>
+</body>
+</html>

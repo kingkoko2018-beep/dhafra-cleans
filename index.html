@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhafraCleans | Al Dhafra Waste Reporting &amp; Tadweer Cleanup</title>
+  <meta name="description" content="Report litter in Al Dhafra, Abu Dhabi. Tadweer cleans. You earn rewards.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html" class="active">Home</a>
+      <a href="report.html">Report</a>
+      <a href="rewards.html">Leaderboard</a>
+      <a href="volunteers.html">Volunteers</a>
+      <a href="admin.html">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <h1>Keep Al Dhafra Clean.<br>Report. Clean. Earn.</h1>
+      <p>DhafraCleans connects residents across Al Dhafra, Abu Dhabi with Tadweer. Citizens report litter with a photo and GPS pin, and Tadweer prioritizes sensitive habitats and public areas for direct cleanup. Every report earns you points on the public leaderboard.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="report.html">Report Waste</a>
+        <a class="btn btn-gold" href="rewards.html">View Leaderboard</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-reports">0</div><div class="stat-label">Reports</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-cleanups">0</div><div class="stat-label">Cleanups</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-weight">0</div><div class="stat-label">Kg Reported</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-volunteers">0</div><div class="stat-label">Volunteers</div></div>
+      </div>
+      <p class="muted text-center" style="margin-top:.75rem">Live prototype &amp; sample Al Dhafra demo data</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="text-center">How It Works</h2>
+      <div class="grid grid-3">
+        <div class="card text-center">
+          <div class="avatar">1</div>
+          <h3>Snap &amp; Pin</h3>
+          <p class="muted">Upload a photo, share your GPS location, and tell us the waste type and estimated weight.</p>
+        </div>
+        <div class="card text-center">
+          <div class="avatar">2</div>
+          <h3>Tadweer Cleans</h3>
+          <p class="muted">Admins review the map and prioritize <span class="zone-pill zone-red">Red</span> sensitive habitats and <span class="zone-pill zone-yellow">Yellow</span> public areas. Tadweer then collects the waste.</p>
+        </div>
+        <div class="card text-center">
+          <div class="avatar">3</div>
+          <h3>Earn Rewards</h3>
+          <p class="muted"><b>+15 pts</b> on your first approved report, <b>+25 pts</b> when it is cleaned, and <b>+50 pts</b> for volunteer cleanups.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <h2>Top Al Dhafra Eco-Champions</h2>
+        <div id="home-top-users"><p class="muted">Loading leaderboard&hellip;</p></div>
+        <p style="margin:1rem 0 0"><a class="btn btn-outline btn-sm" style="color:var(--green-d)" href="rewards.html">See full public leaderboard</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<div class="modal" id="login-modal" aria-hidden="true">
+  <div class="modal-box">
+    <h3>Sign In</h3>
+    <form id="login-form" autocomplete="off">
+      <div class="form-group">
+        <label for="login-name">Your name</label>
+        <input type="text" id="login-name" placeholder="e.g. Osama Al Mansoori" required maxlength="60">
+      </div>
+      <div class="form-group">
+        <label for="login-role">Role</label>
+        <select id="login-role">
+          <option value="Citizen">Citizen</option>
+          <option value="Volunteer">Volunteer</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quick demo accounts</label>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="preset" data-name="Osama Al Mansoori" data-role="Citizen">Osama</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="preset" data-name="Fatima Al Mazrouei" data-role="Volunteer">Fatima</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="preset" data-name="Dhafra Cleans Admin" data-role="Admin">Dhafra Cleans Admin</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary">Sign In</button>
+        <button type="button" class="btn btn-outline" style="color:var(--green-d)" data-action="close-login">Cancel</button>
+        <button type="button" class="btn btn-danger hidden" id="logout-btn" data-action="logout">Log Out</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
