@@ -120,7 +120,38 @@ const firebaseConfig = {
     ));
   }
 
-  const ready = seed().catch((e) => console.error("[DhafraDB] seed error", e));
+  /* Seed v2 (idempotent, fixed ids): cleanup history + recurring hotspots so the
+     Impact page, proof-of-cleanup and recurrence features have demo data even on an
+     already-seeded database. Only adds docs that are missing. */
+  async function seedV2() {
+    const now = Date.now(), day = 864e5;
+    const R = (n, user, category, weight, lat, lng, locationName, description, status, zone, createdAgo, cleanedAgo, extra) =>
+      Object.assign({
+        id: "seed2_r" + n, userId: slug(user), userName: user, category, weight, lat, lng, locationName, description,
+        photo: "", status, zone, pointsApproved: status !== "Pending", pointsCleaned: cleanedAgo != null,
+        createdAt: now - createdAgo * day, updatedAt: now - (cleanedAgo != null ? cleanedAgo : createdAgo) * day,
+        cleanedAt: cleanedAgo != null ? now - cleanedAgo * day : null, afterPhoto: "", verified: null, reopenCount: 0
+      }, extra || {});
+    const reports = [
+      R(1, "Khalid Al Qubaisi", "Plastic", 15, 24.1105, 53.4441, "Mirfa Beach, turtle nesting shoreline", "Plastic bottles and nets tangled in the high-tide line.", "Cleaned", "Red", 24, 21,
+        { verified: true, verifiedBy: "Khalid Al Qubaisi", habitat: "Mirfa Coast & Mangroves" }),
+      R(2, "Mariam Al Suwaidi", "Plastic", 9, 24.1112, 53.4452, "Mirfa Beach, turtle nesting shoreline", "Plastic is back on the same stretch, near the nesting markers.", "Approved", "Red", 2, null,
+        { habitat: "Mirfa Coast & Mangroves" }),
+      R(3, "Osama Al Mansoori", "General waste", 40, 23.1285, 53.7731, "Liwa, Moreeb dune camping area", "Leftover camp waste: food packaging, coal bags, bottles.", "Cleaned", "Red", 16, 13,
+        { verified: true, verifiedBy: "Osama Al Mansoori", habitat: "Liwa Oasis Farms & Dunes" }),
+      R(4, "Zayed Al Dhaheri", "General waste", 22, 23.1301, 53.7745, "Liwa, Moreeb dune camping area", "New pile after the weekend campers left.", "Approved", "Red", 4, null,
+        { habitat: "Liwa Oasis Farms & Dunes" }),
+      R(5, "Fatima Al Mazrouei", "Metal", 10, 24.1915, 52.6120, "Jebel Dhanna public beach", "Cans and a rusted barbecue grill.", "Cleaned", "Yellow", 10, 8,
+        { verified: null }),
+      R(6, "Zayed Al Dhaheri", "Glass", 5, 24.1095, 52.7330, "Ruwais Coastal Road lay-by", "Broken bottles at the lay-by.", "Cleaned", "Yellow", 6, 5,
+        { verified: true, verifiedBy: "Zayed Al Dhaheri" })
+    ];
+    for (const r of reports) {
+      if (!(await store.get("reports", r.id))) await store.put("reports", r);
+    }
+  }
+
+  const ready = seed().then(seedV2).catch((e) => console.error("[DhafraDB] seed error", e));
 
   /* ---------- Points helper ---------- */
   async function addPoints(userId, n) {
@@ -189,15 +220,24 @@ const firebaseConfig = {
         photo: d.photo || "",
         status: "Pending",
         zone: null,
+        habitat: null,
+        afterPhoto: "",
+        cleanedAt: null,
+        verified: null,
+        reopenCount: 0,
         pointsApproved: false,
         pointsCleaned: false,
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
+      /* Habitat-aware auto-triage: pins inside a sensitive habitat are fast-tracked as Red. */
+      const hab = window.DhafraGeo ? window.DhafraGeo.habitatFor(r.lat, r.lng) : null;
+      if (hab) { r.habitat = hab.name; r.zone = "Red"; }
       return store.put("reports", r);
     },
 
-    async updateReportStatus(reportId, status, zone) {
+    /* extra (optional): { afterPhoto } used as proof when status === "Cleaned" */
+    async updateReportStatus(reportId, status, zone, extra) {
       await ready;
       const r = await store.get("reports", reportId);
       if (!r) throw new Error("Report not found");
@@ -212,6 +252,11 @@ const firebaseConfig = {
         if (!hadFirst) pts += 10; // first-report bonus
         r.pointsApproved = true;
       }
+      if (status === "Cleaned") {
+        r.cleanedAt = r.cleanedAt && r.status === "Cleaned" ? r.cleanedAt : Date.now();
+        if (extra && extra.afterPhoto) r.afterPhoto = extra.afterPhoto;
+        r.verified = null;
+      }
       if (status === "Cleaned" && !r.pointsCleaned) {
         pts += 25;
         r.pointsCleaned = true;
@@ -219,6 +264,33 @@ const firebaseConfig = {
       await store.put("reports", r);
       if (pts) await addPoints(r.userId, pts);
       r.pointsAwardedNow = pts; // transient, not persisted
+      return r;
+    },
+
+    /* Proof-of-cleanup: a citizen confirms the spot is clean (+10, once per report)
+       or says it is still dirty, which reopens the job for Tadweer. */
+    async verifyCleanup(reportId, userName, ok, note) {
+      await ready;
+      const r = await store.get("reports", reportId);
+      if (!r) throw new Error("Report not found");
+      if (r.status !== "Cleaned") throw new Error("Only cleaned reports can be verified");
+      r.updatedAt = Date.now();
+      let pts = 0;
+      if (ok) {
+        r.verified = true;
+        r.verifiedBy = userName;
+        r.verifiedAt = Date.now();
+        if (!r.pointsVerified) { pts = 10; r.pointsVerified = true; }
+      } else {
+        r.verified = false;
+        r.status = "Approved";
+        r.reopenCount = (r.reopenCount || 0) + 1;
+        r.reopenNote = note || "Citizen reported the spot is still dirty";
+        r.reopenedBy = userName;
+      }
+      await store.put("reports", r);
+      if (pts) await addPoints(slug(userName), pts);
+      r.pointsAwardedNow = pts;
       return r;
     },
 
@@ -288,6 +360,8 @@ const firebaseConfig = {
         totalReports: reports.length,
         completedCleanups: reports.filter((r) => r.status === "Cleaned").length + events.filter((e) => e.status === "Completed").length,
         totalWeight: reports.reduce((s, r) => s + (Number(r.weight) || 0), 0),
+        totalRemoved: reports.filter((r) => r.status === "Cleaned").reduce((s, r) => s + (Number(r.weight) || 0), 0),
+        verifiedCleanups: reports.filter((r) => r.status === "Cleaned" && r.verified === true).length,
         totalVolunteers: vols.size
       };
     },
@@ -324,4 +398,4 @@ const firebaseConfig = {
   };
 
   window.DhafraDB = DhafraDB;
-})();
+})();

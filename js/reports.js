@@ -8,6 +8,7 @@
   const toast = (m, t) => DhafraDB.showToast(m, t);
 
   const PINS = [
+    { lat: 24.1108, lng: 53.4447, name: "Mirfa Beach, turtle nesting shoreline" },
     { lat: 23.6585, lng: 53.7052, name: "Madinat Zayed Desert Trail" },
     { lat: 23.1310, lng: 53.7870, name: "Liwa Oasis Dune Track" },
     { lat: 24.1100, lng: 53.4460, name: "Mirfa Beach Shoreline" },
@@ -31,6 +32,16 @@
   function setPos(lat, lng) {
     pos = { lat: lat, lng: lng };
     setGps("ok", "\uD83D\uDCCD " + lat.toFixed(5) + ", " + lng.toFixed(5));
+    showHabitat(lat, lng);
+  }
+
+  /* Habitat-aware auto-triage preview */
+  function showHabitat(lat, lng) {
+    const el = $("#habitat-alert");
+    const h = window.DhafraGeo && lat != null ? DhafraGeo.habitatFor(lat, lng) : null;
+    el.classList.toggle("hidden", !h);
+    if (h) el.innerHTML = "\uD83C\uDF3F This pin is inside <b>" + esc(h.name) + "</b> (" + esc(h.type) + "). " +
+      "It protects " + esc(h.protects) + ". Your report will be <b>auto-flagged Red</b> and fast-tracked for Tadweer.";
   }
 
   function useMyLocation() {
@@ -127,8 +138,23 @@
         '<div style="flex:1;min-width:0">' +
         '<div style="display:flex;flex-wrap:wrap;gap:.4rem;align-items:center"><b>' + esc(r.category) + '</b> <span class="status-badge ' + statusClass(r.status) + '">' + esc(r.status) + "</span>" + zone + "</div>" +
         '<div class="muted">' + esc(r.weight) + " kg &middot; " + esc(r.locationName || "Pinned location") + " &middot; " + esc(fmtDate(r.createdAt)) + "</div>" +
-        "<div>" + potential(r) + "</div></div></div>";
+        "<div>" + potential(r) + "</div>" + proofBlock(r) + "</div></div>";
     }).join("");
+  }
+
+  function proofBlock(r) {
+    if (r.status !== "Cleaned") {
+      return r.reopenCount ? '<div class="muted" style="color:#842029">You reopened this job. Tadweer has been asked to return.</div>' : "";
+    }
+    const imgs = '<div class="ba-row">' +
+      (r.photo ? '<figure><img src="' + esc(r.photo) + '" alt=""><figcaption>Before (yours)</figcaption></figure>' : "") +
+      '<figure>' + (r.afterPhoto ? '<img src="' + esc(r.afterPhoto) + '" alt="">' : '<div class="ba-ph">No after photo uploaded</div>') +
+      "<figcaption>After (Tadweer)</figcaption></figure></div>";
+    if (r.verified === true) return imgs + '<span class="verify-pill ok">\u2714 You confirmed this spot is clean</span>';
+    return imgs + '<div style="margin-top:.5rem"><b>Is the spot really clean now?</b> ' +
+      '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.35rem">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="verify-ok" data-id="' + esc(r.id) + '">\u2714 Yes, it\'s clean (+10 pts)</button>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-action="verify-no" data-id="' + esc(r.id) + '">Still dirty, reopen</button></div></div>';
   }
 
   async function refresh() {
@@ -146,6 +172,16 @@
     const act = e.target.closest("[data-action]");
     if (!act) return;
     const a = act.dataset.action;
+    if (a === "verify-ok" || a === "verify-no") {
+      if (!user) return;
+      try {
+        const res = await DhafraDB.verifyCleanup(act.dataset.id, user.name, a === "verify-ok");
+        toast(a === "verify-ok" ? "Thanks! Cleanup verified" + (res.pointsAwardedNow ? " \u00B7 +" + res.pointsAwardedNow + " pts" : "") : "Job reopened. Tadweer will return to this spot.", a === "verify-ok" ? "success" : "warning");
+        if (window.DhafraApp) await window.DhafraApp.refreshUser();
+        await loadMine();
+      } catch (err) { toast(err.message || "Could not save", "error"); }
+      return;
+    }
     if (a === "use-gps") useMyLocation();
     else if (a === "sample-pin") useSamplePin();
     else if (a === "demo-login") {
@@ -200,6 +236,7 @@
       pos = null;
       resetBox();
       setGps("", "\uD83D\uDCCD Location not set");
+      showHabitat(null);
       const ok = $("#report-success");
       ok.classList.remove("hidden");
       ok.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -222,4 +259,4 @@
     await DhafraDB.ready;
     await refresh();
   })();
-})();
+})();

@@ -17,6 +17,7 @@
       <a href="index.html" class="active">Home</a>
       <a href="report.html">Report</a>
       <a href="rewards.html">Leaderboard</a>
+      <a href="impact.html">Impact</a>
       <a href="volunteers.html">Volunteers</a>
       <a href="admin.html">Admin</a>
       <button class="user-pill" type="button" data-action="open-login">Sign In</button>
@@ -27,11 +28,11 @@
 <main>
   <section class="hero">
     <div class="container">
-      <h1>Keep Al Dhafra Clean.<br>Report. Clean. Earn.</h1>
-      <p>DhafraCleans connects residents across Al Dhafra, Abu Dhabi with Tadweer. Citizens report litter with a photo and GPS pin, and Tadweer prioritizes sensitive habitats and public areas for direct cleanup. Every report earns you points on the public leaderboard.</p>
+      <h1>From sighting to proven cleanup.<br>Protecting Al Dhafra's habitats.</h1>
+      <p>Other apps record where waste is. Dhafra Cleans makes sure it gets removed: pins inside mangroves, marine reserves and Liwa's dunes are auto-prioritised, Tadweer gets a planned truck run, crews upload an after photo, and the citizen who reported it confirms the spot is really clean. Spots that get dirty again become prevention actions.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="report.html">Report Waste</a>
-        <a class="btn btn-gold" href="rewards.html">View Leaderboard</a>
+        <a class="btn btn-gold" href="impact.html">See the Impact</a>
       </div>
     </div>
   </section>
@@ -41,10 +42,24 @@
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-num" id="stat-reports">0</div><div class="stat-label">Reports</div></div>
         <div class="stat-card"><div class="stat-num" id="stat-cleanups">0</div><div class="stat-label">Cleanups</div></div>
-        <div class="stat-card"><div class="stat-num" id="stat-weight">0</div><div class="stat-label">Kg Reported</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-removed">0</div><div class="stat-label">Kg Removed</div></div>
         <div class="stat-card"><div class="stat-num" id="stat-volunteers">0</div><div class="stat-label">Volunteers</div></div>
       </div>
       <p class="muted text-center" style="margin-top:.75rem">Live prototype &amp; sample Al Dhafra demo data</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="text-center">What Makes Dhafra Cleans Different</h2>
+      <p class="muted text-center" style="max-width:720px;margin:0 auto 1rem">Abu Dhabi already has great citizen-science reporting (EAD's Sahim). We built the part that comes <b>after</b> the report: getting the waste removed, proving it, and stopping it coming back.</p>
+      <div class="grid grid-2">
+        <div class="card diff-card"><div class="ico">&#127807;</div><h3>Habitat-aware auto-triage</h3><p class="muted">Pins inside Marawah, Al Yasat, Sir Bani Yas, Mirfa's mangroves or Liwa's oasis are auto-flagged Red. Every job gets a 0&ndash;100 priority score with the reasons shown.</p></div>
+        <div class="card diff-card"><div class="ico">&#128666;</div><h3>Tadweer run planner</h3><p class="muted">One click turns the highest-priority jobs into an ordered truck route from the depot, drawn on the map with distance and kg to collect.</p></div>
+        <div class="card diff-card"><div class="ico">&#128248;</div><h3>Proof of cleanup</h3><p class="muted">Crews upload an after photo. The citizen who reported it confirms the spot is clean, or reopens the job if it isn't.</p></div>
+        <div class="card diff-card"><div class="ico">&#9851;</div><h3>Recurring hotspots &rarr; prevention</h3><p class="muted">If a cleaned spot is reported again, it becomes a hotspot with a concrete action: bins, signage, a recurring pickup, or camping-season skips in Liwa.</p></div>
+      </div>
+      <p class="text-center" style="margin-top:1rem"><a class="btn btn-primary btn-sm" href="impact.html">See the evidence &rarr;</a></p>
     </div>
   </section>
 
@@ -64,8 +79,8 @@
         </div>
         <div class="card text-center">
           <div class="avatar">3</div>
-          <h3>Earn Rewards</h3>
-          <p class="muted"><b>+15 pts</b> on your first approved report, <b>+25 pts</b> when it is cleaned, and <b>+50 pts</b> for volunteer cleanups.</p>
+          <h3>Verify &amp; Earn</h3>
+          <p class="muted">Confirm the cleanup with Tadweer's after photo (<b>+10 pts</b>). <b>+15 pts</b> on your first approved report, <b>+25 pts</b> when it is cleaned, and <b>+50 pts</b> for volunteer cleanups.</p>
         </div>
       </div>
     </div>
@@ -122,6 +137,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase.js"></script>
+<script src="js/geo.js"></script>
 <script src="js/app.js"></script>
 </body>
-</html>
+</html>

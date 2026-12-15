@@ -9,16 +9,19 @@ index.html landing: hero + stat cards + login (name/role) + top-3 preview
 report.html citizen form: photo, GPS, category, weight
 rewards.html PUBLIC leaderboard (podium + table) + badges
 volunteers.html cleanup events: list, join, create
-admin.html Leaflet map review: Approve/Reject, set zone, mark Cleaned, complete events
+admin.html Leaflet map review: Approve/Reject, set zone, mark Cleaned (after-photo proof), priority queue, Tadweer run planner, habitat + hotspot layers
+impact.html outcome KPIs, habitat table, recurring hotspots, before/after proof gallery + citizen verify, GeoJSON/CSV export
 css/style.css all styles (single file, CSS variables)
 js/firebase.js data layer -> window.DhafraDB (load FIRST, after Firebase compat CDN scripts)
+js/geo.js window.DhafraGeo: habitats, habitatFor, priority, isRepeat, hotspots, planRoute (pure, no data calls)
+js/impact.js impact.html logic
 js/app.js shared: navbar render, user pill, login modal, hero stats, toasts bootstrap
 js/reports.js report.html logic (GPS, compress, submit)
 js/rewards.js leaderboard render + badges
 js/admin.js Leaflet map, status/zone actions
 js/volunteers.js events UI
 
-Script order per page: Firebase compat CDN (app + firestore, v10 `-compat.js`) -> `js/firebase.js` -> `js/app.js` -> page script.
+Script order per page: Firebase compat CDN (app + firestore, v10 `-compat.js`) -> `js/firebase.js` -> `js/geo.js` -> `js/app.js` -> page script.
 Leaflet via CDN (CSS+JS) on `report.html` (optional pin picker) and `admin.html`.
 
 ## Backend Mode
@@ -29,7 +32,7 @@ Seed is idempotent (fixed ids) and runs once if `users` is empty.
 
 ## Firestore Collections
 - `users`: `{id, name, role, points, createdAt}` (id = slug of name; role: `Citizen|Volunteer|Admin`)
-- `reports`: `{id, userId, userName, category, weight, lat, lng, locationName, description, photo, status, zone, pointsApproved, pointsCleaned, createdAt, updatedAt}`
+- `reports`: `{id, userId, userName, category, weight, lat, lng, locationName, description, photo, status, zone, pointsApproved, pointsCleaned, createdAt, updatedAt, habitat, afterPhoto, cleanedAt, verified(null|true|false), verifiedBy, verifiedAt, pointsVerified, reopenCount, reopenNote, reopenedBy}` (new fields optional; old docs still work)
   - category: `Plastic|Metal|Glass|Paper|General waste|Other`
   - status: `Pending|Approved|Scheduled|In Progress|Cleaned|Rejected`
   - zone: `null|"Red"|"Yellow"` (Red = sensitive habitat; Yellow = public area, 5 pins within 5 km cluster)
@@ -47,7 +50,8 @@ Seed is idempotent (fixed ids) and runs once if `users` is empty.
 | `getUsers()` | users sorted by points desc |
 | `getReports()` | reports, newest first |
 | `addReport(data)` | saved report (status `Pending`) |
-| `updateReportStatus(id, status, zone)` | updated report; awards points once |
+| `updateReportStatus(id, status, zone, extra?)` | updated report; awards points once; `extra.afterPhoto` stored when Cleaned |
+| `verifyCleanup(id, userName, ok, note?)` | ok: verified + 10 pts once; not ok: reopens (status Approved, reopenCount++) |
 | `getEvents()` / `addEvent(data)` | events / saved event |
 | `joinEvent(eventId, userName)` | updated event (no duplicates) |
 | `completeEvent(eventId)` | updated event; +50 to each volunteer once |
@@ -60,6 +64,7 @@ Seed is idempotent (fixed ids) and runs once if `users` is empty.
 - Approved: **+5**; user's first approved report: **+10** bonus (= **15** total)
 - Cleaned (Tadweer): **+25**
 - Volunteer event completed: **+50** per joined volunteer
+- Cleanup verified by a citizen: **+10** (once per report)
 - Duplicate payout is blocked by `pointsApproved`, `pointsCleaned`, `pointsAwarded` flags.
 
 ## UI Class Conventions (css/style.css)
@@ -80,4 +85,4 @@ Seed is idempotent (fixed ids) and runs once if `users` is empty.
 2. Use event delegation (`document.addEventListener('click', ...)` + `closest('[data-action]')`).
 3. Escape user text before `innerHTML` (name/description are user input).
 4. Animate only `transform`/`opacity`.
-5. Always `await DhafraDB.ready` before first data call.
+5. Always `await DhafraDB.ready` before first data call.
