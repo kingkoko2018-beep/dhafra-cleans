@@ -94,7 +94,8 @@
         const s = await DhafraDB.getStats();
         $("#stat-reports").textContent = s.totalReports;
         $("#stat-cleanups").textContent = s.completedCleanups;
-        $("#stat-weight").textContent = Math.round(s.totalWeight).toLocaleString() ;
+        const w = $("#stat-weight"); if (w) w.textContent = Math.round(s.totalWeight).toLocaleString();
+        const rm = $("#stat-removed"); if (rm) rm.textContent = Math.round(s.totalRemoved || 0).toLocaleString();
         $("#stat-volunteers").textContent = s.totalVolunteers;
       }
       if (top) {
@@ -198,4 +199,4 @@
       console.error("[app] init failed", e);
     }
   })();
-})();
+})();

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impact &amp; Evidence | DhafraCleans</title>
+  <meta name="description" content="Evidence that Dhafra Cleans reduces harm: kg removed, time to clean, citizen-verified cleanups, habitat coverage and recurring hotspots.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Dhafra <span>Cleans</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report</a>
+      <a href="rewards.html">Leaderboard</a>
+      <a href="impact.html" class="active">Impact</a>
+      <a href="volunteers.html">Volunteers</a>
+      <a href="admin.html">Admin</a>
+      <button class="user-pill" type="button" data-action="open-login">Sign In</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <h1>Impact &amp; Evidence</h1>
+      <p class="muted">Reporting apps tell agencies <i>where</i> waste is. This page shows whether it actually <b>got removed</b>, whether citizens <b>confirmed</b> it, which <b>protected habitats</b> are covered, and which spots keep getting dirty again so we can <b>prevent</b> it.</p>
+
+      <div class="stats-grid" style="margin-top:1rem" id="kpis">
+        <div class="stat-card"><div class="stat-num" id="k-removed">0</div><div class="stat-label">Kg removed</div><div class="kpi-note" id="k-removed-n"></div></div>
+        <div class="stat-card" style="border-bottom-color:var(--green)"><div class="stat-num" id="k-resolved">0%</div><div class="stat-label">Reports resolved</div><div class="kpi-note" id="k-resolved-n"></div></div>
+        <div class="stat-card" style="border-bottom-color:#0d6efd"><div class="stat-num" id="k-time">-</div><div class="stat-label">Median days to clean</div><div class="kpi-note">report &rarr; Tadweer cleaned</div></div>
+        <div class="stat-card" style="border-bottom-color:#7c3aed"><div class="stat-num" id="k-verified">0%</div><div class="stat-label">Citizen-verified</div><div class="kpi-note" id="k-verified-n"></div></div>
+      </div>
+      <p class="muted text-center" style="margin-top:.75rem">Live prototype &amp; sample Al Dhafra demo data</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>&#127807; What we protect</h2>
+      <p class="muted">Pins inside these habitats are auto-flagged Red and jump the Tadweer queue. Boundaries are approximate for the prototype.</p>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Habitat</th><th>Protects</th><th>Reports</th><th>Open</th><th>Kg removed</th></tr></thead><tbody id="hab-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>&#9851; Recurring hotspots &rarr; prevention</h2>
+      <p class="muted">A spot that is reported again within 500 m after a cleanup needs a fix, not another one-off pickup.</p>
+      <div id="hotspots"><p class="muted">Loading&hellip;</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <h2>&#128248; Proof of cleanup</h2>
+      <p class="muted">Every cleaned job shows the citizen's before photo next to Tadweer's after photo. Been to one of these spots? Confirm it or reopen it.</p>
+      <div class="grid grid-2" id="proof-grid"><p class="muted">Loading&hellip;</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="card">
+        <h2>&#128229; Open data for researchers</h2>
+        <p class="muted">Export every report (category, weight, location, status, habitat, timestamps; no photos or names) so EAD and citizen-science programmes such as Sahim can use Al Dhafra cleanup outcomes, not just sightings.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary btn-sm" data-action="export-geojson">Download GeoJSON</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green-d)" data-action="export-csv">Download CSV</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Al Dhafra Environmental Hackathon Prototype &bull; Tadweer Cleanup Coordination Concept
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+<script src="js/impact.js"></script>
+</body>
+</html>
