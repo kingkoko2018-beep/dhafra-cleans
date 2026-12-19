@@ -11,6 +11,8 @@
 3. **Public Leaderboard (`rewards.html`):** Real-time rankings, achievement badges, and proposed future sponsor rewards.
 4. **Community Volunteer Hub (`volunteers.html`):** Optional volunteer organization cleanups where volunteers bag scattered litter for Tadweer collection.
 
+> **Judges:** start with [JUDGES.md](JUDGES.md): a 5-minute test path, data-flow diagram, technical notes, what's new, and what's live vs. sample data.
+
 ## What Makes Us Different (vs. reporting-only apps like EAD's Sahim)
 Sahim is a citizen-science tool: residents record waste so EAD researchers get data. Dhafra Cleans covers what happens **after** the report:
 
@@ -30,7 +32,7 @@ Sahim is a citizen-science tool: residents record waste so EAD researchers get d
 > Habitat boundaries in `js/geo.js` are approximate circles for the prototype, not official GIS boundaries. The Tadweer depot location is an assumption. Seed data is sample demo data.
 
 ## How to Run Locally
-Open `index.html` directly in any modern browser (Chrome, Edge, Safari) or serve the `dhafraclean/` folder with VS Code Live Server.
+Open `index.html` directly in any modern browser (Chrome, Edge, Safari) or serve this folder with VS Code Live Server.
 
 ## AI Tools Used
 - **Microsoft Copilot:** Initial project planning and architecture
